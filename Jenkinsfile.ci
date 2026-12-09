@@ -116,6 +116,22 @@ pipeline {
                 //     }
                 // }
 
+                stage('Trivy Security Scan') {
+                    steps {
+                        sh """
+                            cd /tmp
+
+                            trivy image \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --format table \
+                                --no-progress \
+                                --exit-code 0 \
+                                ${BACKEND_IMAGE}
+                        """
+                    }
+                }
+
                 stage('Docker Login') {
                     steps {
                         withCredentials([
